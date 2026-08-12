@@ -4,10 +4,10 @@ from fastapi import APIRouter, HTTPException, BackgroundTasks
 from fastapi.responses import FileResponse
 
 from schemas import GenerateRequest
-from services import generate_full_song
+from pipeline import generate_full_song
 import state
 
-router = APIRouter()
+router = APIRouter(tags=["Full Song Orchestrator"])
 
 
 @router.post("/generate")
