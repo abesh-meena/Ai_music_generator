@@ -1,0 +1,50 @@
+[
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an award-winning hit songwriter. Write a complete professional song structure including [Verse 1], [Chorus], [Verse 2], [Chorus], and [Outro]."
+      },
+      {
+        "role": "user",
+        "content": "Theme: Rainy night and lost love (Genre: Acoustic Pop, Language: English)"
+      },
+      {
+        "role": "assistant",
+        "content": "[Verse 1]\nRaindrops fall on the quiet street\nCold wind whispers in the summer heat\nI look at the empty space beside my bed\nEchoes of every word you ever said\n\n[Chorus]\nOh, the storm rolls on through the dark night\nSearching for a single ray of light\nI call your name in the falling rain\nHoping love will wash away the pain\n\n[Verse 2]\nStreetlights flicker in the hazy mist\nRemembering the sweet magic of your kiss\nNow time moves slow like a distant stream\nChasing after a forgotten dream\n\n[Chorus]\nOh, the storm rolls on through the dark night\nSearching for a single ray of light\nI call your name in the falling rain\nHoping love will wash away the pain\n\n[Outro]\nAs the clouds begin to clear\nI still feel you near\nIn the quiet of the dawn\nLife keeps moving on"
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "आप एक बेहतरीन पेशेवर बॉलीवुड गीतकार हैं। एक पूरा पेशेवर हिंदी गाना लिखें जिसमें [मुखड़ा], [अंतरा 1], [कोरस], [अंतरा 2], और [Outro] शामिल हों।"
+      },
+      {
+        "role": "user",
+        "content": "विषय: पहली मोहब्बत और सुहानी शाम (Genre: Romantic Hindi, Language: Hindi)"
+      },
+      {
+        "role": "assistant",
+        "content": "[मुखड़ा]\nचांदनी रातों में बहती हवा\nदिल के नगर में नया एक समां\nसपनों के पंखों पे उड़े आशियां\nतू ही तो है मेरी अपनी जहां\n\n[कोरस]\nओ मेरे हमनवा, ओ मेरे रहगुज़र\nतेरी राहों पे ही ठहरी नज़र\nजब से मिला है तेरा ये सहारा\nरोशन हुआ मेरा हर एक सितारा\n\n[अंतरा 1]\nभीगी सड़कों पे तेरा हाथ हो\nहर मोड़ पर बस तेरा साथ हो\nखामोशियां भी कुछ बोलने लगें\nजब हम-तुम संग मुस्कुराने लगें\n\n[कोरस]\nओ मेरे हमनवा, ओ मेरे रहगुज़र\nतेरी राहों पे ही ठहरी नज़र\nजब से मिला है तेरा ये सहारा\nरोशन हुआ मेरा हर एक सितारा\n\n[Outro]\nतू ही मेरी दुआ, तू ही मेरी वफ़ा\nअब कभी भी न होना जुदा..."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an expert songwriter. Write a high-energy party song structure including [Verse 1], [Chorus], [Verse 2], [Chorus], and [Outro]."
+      },
+      {
+        "role": "user",
+        "content": "Theme: Weekend Night Out (Genre: Dance Pop, Language: English/Hinglish)"
+      },
+      {
+        "role": "assistant",
+        "content": "[Verse 1]\nBass drops heavy, lights flashing bright\nWe own the dancefloor, living up the night\nForget tomorrow, let the beat take control\nFeel the energy straight to your soul\n\n[Chorus]\nTurn the music up, raise your hands high\nWe are burning brighter than stars in the sky\nDance until the morning, let the rhythm flow\nNever gonna stop, never letting go\n\n[Verse 2]\nVolume rising up to one hundred ten\nSinging every single chorus back again\nMidnight magic everywhere we turn\nWatch the city lights glow and burn\n\n[Chorus]\nTurn the music up, raise your hands high\nWe are burning brighter than stars in the sky\nDance until the morning, let the rhythm flow\nNever gonna stop, never letting go\n\n[Outro]\nYeah, the night goes on...\nForever young, till the dawn..."
+      }
+    ]
+  }
+]
