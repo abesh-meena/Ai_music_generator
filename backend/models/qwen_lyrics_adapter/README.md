@@ -4,8 +4,8 @@ library_name: transformers
 model_name: qwen_lyrics_adapter
 tags:
 - generated_from_trainer
-- sft
 - trl
+- sft
 licence: license
 ---
 

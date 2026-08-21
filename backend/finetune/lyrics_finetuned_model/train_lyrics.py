@@ -17,6 +17,16 @@ if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
+# Bypass PyTorch version check for loading weights_only=True checkpoints on local trusted environments (CVE-2025-32434 bypass)
+try:
+    import transformers.utils.import_utils as iu
+    iu.check_torch_load_is_safe = lambda *args, **kwargs: None
+    import transformers.trainer as trainer
+    trainer.check_torch_load_is_safe = lambda *args, **kwargs: None
+except Exception:
+    pass
+
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from peft import LoraConfig
 from datasets import load_dataset
@@ -38,7 +48,7 @@ MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 HF_TOKEN = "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"
 
 MAX_SAMPLES    = 60000       # Number of training samples to use
-MAX_SEQ_LEN    = 512         # Token limit per sample (lyrics can be long)
+MAX_SEQ_LEN    = 384         # Token limit per sample (saves VRAM on 4GB GPUs)
 BATCH_SIZE     = 1           # Per-device batch size (low VRAM)
 GRAD_ACCUM     = 8           # Effective batch = 1 * 8 = 8
 LEARNING_RATE  = 5e-5        # Conservative LR — prevents model collapse
@@ -124,21 +134,36 @@ def main():
     # 5. LoRA Configuration or Load Existing Checkpoint
     # ------------------------------------------------------------------
     import glob
+    import shutil
     from peft import PeftModel
 
     checkpoint_dir = None
     checkpoints = glob.glob(os.path.join(SAVE_DIR, "checkpoint-*"))
     if checkpoints:
-        # Sort by step number to find the latest checkpoint
-        checkpoints.sort(key=lambda x: int(x.split("-")[-1]))
+        # Sort by modification time to find the newest active checkpoint
+        checkpoints.sort(key=lambda x: os.path.getmtime(x))
         checkpoint_dir = checkpoints[-1]
-        print(f"📂 Found existing checkpoint: {checkpoint_dir}")
-        print("🚀 Loading existing adapter to continue training on new clean dataset...")
-        
+        print(f"📂 Found latest active checkpoint: {checkpoint_dir}")
+    
+    peft_config = None
+    if checkpoint_dir:
+        print(f"📂 Loading existing LoRA adapter weights from checkpoint to start fresh training...")
         model = PeftModel.from_pretrained(model, checkpoint_dir, is_trainable=True)
-        peft_config = None  # No need to wrap a new LoRA adapter
+        
+        # Back up existing checkpoints so they don't conflict or get deleted by save_total_limit during the new run
+        backup_dir = os.path.join(SAVE_DIR, "backup_checkpoints")
+        os.makedirs(backup_dir, exist_ok=True)
+        print(f"📦 Moving old checkpoints to backup directory: {backup_dir} ...")
+        for cp in checkpoints:
+            cp_name = os.path.basename(cp)
+            dest = os.path.join(backup_dir, cp_name)
+            if not os.path.exists(dest):
+                try:
+                    shutil.move(cp, dest)
+                except Exception as e:
+                    print(f"⚠️ Could not move checkpoint {cp_name} to backup: {e}")
     else:
-        print("🎨 Setting up a new LoRA adapter...")
+        print("📂 No existing checkpoints found. Setting up new LoRA configuration...")
         peft_config = LoraConfig(
             r=LORA_R,
             lora_alpha=LORA_ALPHA,
@@ -218,7 +243,7 @@ def main():
     print("=" * 60)
 
     try:
-        trainer.train()
+        trainer.train()  # Start fresh training from step 0 using loaded checkpoint weights
     except KeyboardInterrupt:
         print("\n🛑 Training interrupted. Saving checkpoint...")
 

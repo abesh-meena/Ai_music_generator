@@ -229,6 +229,69 @@ def generate_full_song_dataset():
     except Exception as e:
         print(f"   -> Bollywood Dataset warning: {e}")
 
+    # 7. NanoGPT Bollywood Lyrics JSON (GitHub: indian-nlp/bollywood-lyrics-generator-nanoGPT)
+    try:
+        print("[7/8] Downloading NanoGPT Bollywood Lyrics JSON from GitHub...")
+        nanogpt_url = "https://raw.githubusercontent.com/indian-nlp/bollywood-lyrics-generator-nanoGPT/master/data/bollywood/lyrics.json"
+        import urllib.request, io
+        with urllib.request.urlopen(nanogpt_url, timeout=30) as resp:
+            raw_json = json.loads(resp.read().decode('utf-8'))
+        # Format is {song_id: "Lyrics of SongName...\n\n<lyrics>", ...}
+        ng_count = 0
+        for song_id, text in raw_json.items():
+            text = str(text).strip()
+            # Skip URL attribution lines and strip them
+            lines = [l for l in text.split('\n') if 'lyricsmaza.com' not in l.lower() and not l.strip().startswith('[') and not l.strip().endswith('lyrics ]')]
+            lyrics = '\n'.join(lines).strip()
+            # Extract title from first line if it starts with 'Lyrics of'
+            title_line = lines[0].strip() if lines else 'Bollywood Song'
+            if title_line.lower().startswith('lyrics of'):
+                title = title_line.replace('Lyrics of', '').replace('Song', '').replace('song', '').strip()
+                lyrics = '\n'.join(lines[1:]).strip()
+            else:
+                title = f'Bollywood Song {song_id}'
+            if len(lyrics) > 100:
+                merged_dataset.append({
+                    "messages": [
+                        {"role": "system", "content": "You are a professional Bollywood songwriter. Write structured song lyrics in Romanized Hindi (Hinglish) including [Verse 1], [Chorus], [Verse 2], [Chorus], and [Outro]."},
+                        {"role": "user", "content": f"Theme: {title} (Genre: Bollywood Pop, Language: Hinglish)"},
+                        {"role": "assistant", "content": lyrics}
+                    ]
+                })
+                ng_count += 1
+        print(f"   -> SUCCESS: Loaded {ng_count} songs from NanoGPT Bollywood JSON!")
+    except Exception as e:
+        print(f"   -> Warning loading NanoGPT Bollywood JSON: {e}")
+
+    # 8. Bollywood Songs Dataset 2017-2023 CSV (GitHub: devensinghbhagtani)
+    try:
+        print("[8/8] Downloading Bollywood Songs Dataset 2017-23 CSV from GitHub...")
+        csv_url = "https://raw.githubusercontent.com/devensinghbhagtani/Bollywood-Songs-Dataset/main/Bollywood-Songs-Dataset(2017-23).csv"
+        import io
+        with urllib.request.urlopen(csv_url, timeout=30) as resp:
+            csv_content = resp.read().decode('utf-8')
+        bdf2 = pd.read_csv(io.StringIO(csv_content), on_bad_lines='skip')
+        bcount2 = 0
+        for _, row in bdf2.iterrows():
+            title = str(row.get('music_name', 'Bollywood Song')).strip()
+            singer = str(row.get('singer', '')).strip()
+            lyrics = str(row.get('lyrics', '')).strip()
+            if len(lyrics) > 100:
+                user_prompt = f"Theme: {title} (Genre: Bollywood Pop, Language: Hinglish)"
+                if singer and singer != 'nan':
+                    user_prompt = f"Theme: {title} by {singer} (Genre: Bollywood Pop, Language: Hinglish)"
+                merged_dataset.append({
+                    "messages": [
+                        {"role": "system", "content": "You are a professional Bollywood songwriter. Write structured song lyrics in Romanized Hindi (Hinglish) including [Verse 1], [Chorus], [Verse 2], [Chorus], and [Outro]."},
+                        {"role": "user", "content": user_prompt},
+                        {"role": "assistant", "content": lyrics}
+                    ]
+                })
+                bcount2 += 1
+        print(f"   -> SUCCESS: Loaded {bcount2} songs from Bollywood 2017-23 CSV!")
+    except Exception as e:
+        print(f"   -> Warning loading Bollywood 2017-23 CSV: {e}")
+
     # Write merged dataset to output path
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(merged_dataset, f, ensure_ascii=False, indent=2)
